@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>404 - Not Found</title></head>
+<body>
+<h1>404 - Page not found</h1>
+{% if layer == 1 %}
+<p>The page you requested does not exist.</p>
+{% elif layer == 2 %}
+<p>Nothing to see here.</p>
+{% else %}
+<p>Too many invalid requests. Please slow down.</p>
+{% endif %}
+</body>
+</html>
