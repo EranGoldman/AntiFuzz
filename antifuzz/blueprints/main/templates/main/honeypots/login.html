@@ -1,0 +1,85 @@
+{#- Decoy login portal. Inert: posts to a handler that stores nothing. -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ realm|capitalize }} sign in</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --fg: #12181f; --muted: #5b6672;
+    --line: #dde3ea; --accent: #2563eb; --err-bg: #fdecef; --err-fg: #9f1239; --err-line: #f5c2cd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #151b23; --fg: #e6edf3; --muted: #8b98a8;
+      --line: #263140; --accent: #5b8cff; --err-bg: #2a1520; --err-fg: #ff9db2; --err-line: #4a2331;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: var(--bg); color: var(--fg); line-height: 1.55;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px;
+  }
+  .card {
+    width: 100%; max-width: 372px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 30px 28px;
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 9px; background: var(--accent);
+    display: grid; place-items: center; color: #fff; font-weight: 700; margin-bottom: 18px;
+  }
+  h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+  .alert {
+    margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px;
+    background: var(--err-bg); color: var(--err-fg); border: 1px solid var(--err-line);
+  }
+  label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 9px 11px; margin-bottom: 16px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: transparent; color: var(--fg); font: inherit; font-size: 13.5px;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 12.5px; color: var(--muted); }
+  .row input { margin: 0; }
+  button {
+    width: 100%; padding: 10px 14px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px;
+    cursor: pointer;
+  }
+  .foot { margin: 18px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo" aria-hidden="true">◼</div>
+  <h1>{{ realm|capitalize }} sign in</h1>
+  <p class="sub">Authorized personnel only. Sessions expire after 15 minutes.</p>
+
+  {% if error %}
+  <p class="alert" role="alert">Invalid token. Your session expired — please sign in again.</p>
+  {% endif %}
+
+  <form method="post" action="{{ action }}" autocomplete="off">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" placeholder="you@example.com" autocomplete="off">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="off">
+
+    <div class="row">
+      <input id="remember" name="remember" type="checkbox" value="1">
+      <label for="remember" style="margin:0; font-weight:400;">Remember this device</label>
+    </div>
+
+    <button type="submit">Sign in</button>
+  </form>
+
+  <p class="foot">Trouble signing in? Contact your administrator.</p>
+</main>
+</body>
+</html>

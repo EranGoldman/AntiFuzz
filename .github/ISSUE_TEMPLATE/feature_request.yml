@@ -1,0 +1,63 @@
+name: Feature request
+description: Propose a change to AntiFuzz.
+title: "[feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is the public, single-tenant, self-hosted engine.
+        Proposals involving databases, user accounts, or admin dashboards are out
+        of scope and will be closed.
+
+  - type: checkboxes
+    id: human
+    attributes:
+      label: Human verification
+      options:
+        - label: I am a human and I wrote this proposal myself.
+          required: true
+        - label: I checked that this is not a duplicate of an existing issue.
+          required: true
+        - label: This proposal fits the scope below.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or impossible today? Describe the situation, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should change, and what would the API or configuration look like?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including "do nothing".
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: Solvable with environment variables rather than a settings module.
+        - label: Does not persist client addresses.
+        - label: Does not require auth, accounts, or a dashboard.
+        - label: Can be covered by the existing pytest suite without live network calls.
+
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and privacy impact
+      description: What could this change break if it goes wrong?
+    validations:
+      required: true

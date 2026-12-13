@@ -1,0 +1,112 @@
+{#- Decoy admin panel. Inert: every control is disabled, nothing posts anywhere. -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ host }} — Operations Console</title>
+<style>
+  :root {
+    --bg: #0f1319; --panel: #171d26; --line: #263140;
+    --fg: #e6edf3; --muted: #8b98a8;
+    --ok: #3fb950; --warn: #d29922; --fail: #f85149; --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 700; letter-spacing: -0.01em; }
+  .brand span { color: var(--accent); }
+  .env {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  }
+  .meta { margin-left: auto; color: var(--muted); font-size: 12px; }
+  main { padding: 22px; display: grid; gap: 18px; max-width: 1180px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h3 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .bar { height: 6px; border-radius: 3px; background: #0b0f14; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 21px; }
+  h2 { margin: 0 0 12px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
+  .tag.ok { color: var(--ok); background: rgba(63,185,80,0.12); }
+  .tag.warn { color: var(--warn); background: rgba(210,153,34,0.12); }
+  .tag.fail { color: var(--fail); background: rgba(248,81,73,0.12); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn {
+    padding: 7px 13px; border-radius: 7px; border: 1px solid var(--line);
+    background: #1d2530; color: var(--muted); font: inherit; font-size: 12px;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  footer { padding: 16px 22px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>◼</span> Operations Console</div>
+  <div class="env">{{ host }}</div>
+  <div class="meta">build {{ build }} · uptime {{ uptime }}</div>
+</header>
+
+<main>
+  <section class="metrics" aria-label="Server metrics">
+    {% for m in metrics %}
+    <div class="card">
+      <h3>{{ m.label }}</h3>
+      <div class="val">{{ m.pct }}%</div>
+      <div class="bar"><i style="width: {{ m.pct }}%"></i></div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Recent activity</h2>
+    <table>
+      <thead>
+        <tr><th>Ref</th><th>User</th><th>Action</th><th>Status</th><th>Origin</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="mono">{{ row.id }}</td>
+          <td class="mono">{{ row.user }}</td>
+          <td>{{ row.action }}</td>
+          <td><span class="tag {{ row.status }}">{{ row.status }}</span></td>
+          <td class="mono">{{ row.ip }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Maintenance</h2>
+    <div class="actions">
+      <button type="button" disabled>Flush cache</button>
+      <button type="button" disabled>Restart workers</button>
+      <button type="button" disabled>Rotate keys</button>
+      <button type="button" disabled>Export audit log</button>
+    </div>
+  </section>
+</main>
+
+<footer>Session {{ build }}-{{ host }} · read-only view</footer>
+</body>
+</html>

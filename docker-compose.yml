@@ -1,14 +1,23 @@
+name: antifuzz
+
 services:
   antifuzz:
     build: .
     image: antifuzz:latest
-    ports:
-      # Host bind/port are configurable so the same file works locally and on a
-      # server. Set ANTIFUZZ_BIND=127.0.0.1 when a reverse proxy (nginx, Caddy,
-      # ...) terminates TLS in front of the container.
-      - "${ANTIFUZZ_BIND:-0.0.0.0}:${ANTIFUZZ_PORT:-8000}:8000"
+    env_file:
+      # Optional: `docker compose up` works without a .env file.
+      - path: .env
+        required: false
     environment:
-      PYTHONUNBUFFERED: "1"
+      RATELIMIT_STORAGE_URI: ${RATELIMIT_STORAGE_URI:-}
+      ANTIFUZZ_ALLOWLIST: ${ANTIFUZZ_ALLOWLIST:-}
+      ANTIFUZZ_ENABLE_JOKE: ${ANTIFUZZ_ENABLE_JOKE:-false}
+      ANTIFUZZ_TRUST_PROXY: ${ANTIFUZZ_TRUST_PROXY:-false}
+      ANTIFUZZ_HASH_SALT: ${ANTIFUZZ_HASH_SALT:-}
+    ports:
+      # Loopback by default. Set ANTIFUZZ_BIND=0.0.0.0 to expose the container
+      # directly; prefer a reverse proxy that terminates TLS in front of it.
+      - "${ANTIFUZZ_BIND:-127.0.0.1}:${ANTIFUZZ_PORT:-8000}:8000"
     restart: unless-stopped
     init: true
     healthcheck:
@@ -16,8 +25,19 @@ services:
         - "CMD"
         - "python"
         - "-c"
-        - "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3).status == 200 else 1)"
+        - "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 5s
+
+  # Optional sidecar: `docker compose --profile redis up -d`, then set
+  # RATELIMIT_STORAGE_URI=redis://redis:6379/0 and a shared ANTIFUZZ_HASH_SALT.
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    # No persistence on purpose: counters are ephemeral by design.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+    expose:
+      - "6379"

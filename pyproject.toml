@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antifuzz"
+version = "0.1.0"
+description = "A three-layer 404 handler and anti-scanner fuzzer for Flask."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Eran Goldman" }]
+keywords = ["flask", "404", "security", "anti-scraping", "rate-limiting", "wsgi"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Flask",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP :: WSGI :: Middleware",
+    "Topic :: Security",
+]
+dependencies = [
+    "Flask>=3.0",
+    "requests>=2.31",
+    "redis>=5.0",
+]
+
+[project.optional-dependencies]
+server = ["gunicorn>=23.0"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/EranGoldman/AntiFuzz"
+Issues = "https://github.com/EranGoldman/AntiFuzz/issues"
+Changelog = "https://github.com/EranGoldman/AntiFuzz/releases"
+
+[tool.setuptools.packages.find]
+include = ["antifuzz*"]
+
+[tool.setuptools.package-data]
+antifuzz = ["blueprints/main/templates/**/*.html"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,23 +1,31 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    WEB_CONCURRENCY=1
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml README.md LICENSE ./
+COPY antifuzz ./antifuzz
 
-COPY . .
+RUN pip install --no-cache-dir ".[server]"
 
-# Run as an unprivileged user.
-RUN useradd --create-home --uid 10001 appuser
-USER appuser
+RUN useradd --create-home --uid 10001 antifuzz
+USER antifuzz
 
 EXPOSE 8000
 
-# Single worker on purpose: NotFoundPageService keeps its repeat-visitor counter
-# in process memory, so multiple workers would split that state. Threads give us
-# concurrency without fragmenting it. Scale out later behind a shared store.
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "4", "--access-logfile", "-", "--error-logfile", "-", "wsgi:app"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD python -c "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"
+
+# One worker by default: with in-memory tracking, extra workers would each keep
+# their own counters. Point RATELIMIT_STORAGE_URI at Redis and set a shared
+# ANTIFUZZ_HASH_SALT before raising WEB_CONCURRENCY.
+CMD ["gunicorn", \
+     "--bind", "0.0.0.0:8000", \
+     "--threads", "4", \
+     "--access-logfile", "-", \
+     "--error-logfile", "-", \
+     "antifuzz:create_app()"]

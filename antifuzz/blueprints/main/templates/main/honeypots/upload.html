@@ -1,0 +1,76 @@
+{#- Decoy upload utility. Inert: the picker is real, the submit is disabled. -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>File transfer — {{ quota }} available</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --fg: #10151b; --muted: #59636f;
+    --line: #d8dee6; --dash: #b9c3cf; --accent: #0b7a4b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f14; --card: #141b23; --fg: #e6edf3; --muted: #9aa7b6;
+      --line: #263140; --dash: #3a4655; --accent: #3fd18b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: var(--bg); color: var(--fg); line-height: 1.55;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px;
+  }
+  .card {
+    width: 100%; max-width: 520px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 26px;
+  }
+  h1 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  .drop {
+    border: 2px dashed var(--dash); border-radius: 10px;
+    padding: 34px 18px; text-align: center; margin-bottom: 18px;
+  }
+  .drop .icon { font-size: 26px; line-height: 1; margin-bottom: 10px; color: var(--muted); }
+  .drop p { margin: 0 0 4px; font-size: 13.5px; }
+  .drop .hint { color: var(--muted); font-size: 12px; }
+  input[type=file] { margin-top: 14px; font-size: 12.5px; color: var(--muted); max-width: 100%; }
+  .quota { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-bottom: 22px; }
+  .bar i { display: block; height: 100%; width: {{ used }}; background: var(--accent); }
+  .actions { display: flex; gap: 10px; }
+  button {
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  footer { margin-top: 18px; font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>File transfer</h1>
+  <p class="sub">Upload documents to the shared workspace. Files are scanned before release.</p>
+
+  <div class="drop">
+    <div class="icon" aria-hidden="true">⬆</div>
+    <p>Drag files here, or choose from your device</p>
+    <p class="hint">PDF, CSV, ZIP — up to {{ quota }} per file</p>
+    <input type="file" multiple aria-label="Choose files to upload">
+  </div>
+
+  <div class="quota"><span>Storage used</span><span>{{ used }} of {{ quota }}</span></div>
+  <div class="bar"><i></i></div>
+
+  <div class="actions">
+    <button class="primary" type="button" disabled>Upload</button>
+    <button type="button" disabled>Cancel</button>
+  </div>
+
+  <footer>Transfers are queued and reviewed manually.</footer>
+</main>
+</body>
+</html>
