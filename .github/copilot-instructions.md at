@@ -1,0 +1,42 @@
+# GitHub Copilot Instructions — AntiFuzz
+
+You are assisting a human developer on **AntiFuzz**, a Flask-based 3-layer 404 handler and anti-scanner fuzzer. Keep all suggestions minimal, explicit, and easy for a human to review and test.
+
+## 1. Repository Layout
+Respect the separation of concerns across these paths:
+- `app/__init__.py` — App factory, blueprint registration, content negotiation (`_client_wants_json_response`), and the single global `@app.errorhandler(404)`.
+- `app/services/not_found_page_service.py` — All 404 business logic: path normalization, marketing allowlist, IP tracking (Redis + in-memory fallback), joke fetching, and fuzzer response generation.
+- `app/blueprints/main/` — Public routes and standalone `templates/main/404.html`.
+- `tests/test_not_found_page.py` — Unit and integration tests with mocked external calls.
+
+Do not place tracking, Redis, or HTTP client logic inside `app/__init__.py` or blueprint routes.
+
+## 2. Core Architecture (3-Layer 404)
+The global `@app.errorhandler(404)` must always be registered **after** blueprints and middleware, and must branch in this exact order:
+1. **API / JSON clients:** If `request.path.startswith("/api")` or `Accept` prefers `application/json` over `text/html`, return `{"error": "Not found"}` with HTTP `404`. Never render HTML and never trigger the fuzzer.
+2. **Repeat HTML 404 visitors:** Call `track_html404_and_is_repeat_visitor(app)`. If `True`, return `build_fuzzer_response(request, client_wants_json=False)` (plain-text noise, randomized status in `{200, 403, 404}`).
+3. **Default HTML 404:** Fetch an optional joke (`fetch_dad_joke(timeout=2.5)`) and render standalone `main/404.html` with HTTP `404`.
+
+**Marketing Allowlist:** Always normalize paths (strip query/fragment, collapse trailing slashes except `/`) before checking `PUBLIC_MARKETING_PATHS`. Allowlisted paths must never increment counters or trigger the fuzzer.
+
+## 3. Cybersecurity-First Rules
+- **Fail closed on external calls:** `fetch_dad_joke()` must enforce a short timeout (~2.5s), catch all exceptions, log at `DEBUG`, and return `None`. Never let an external API failure break or delay a 404 response.
+- **Fail safe on Redis errors:** If Redis is unavailable, log a `WARNING` and fall back to the thread-safe in-memory store.
+- **IP extraction:** Use `request.remote_addr` (relying on WSGI `ProxyFix` in production). Never trust raw `X-Forwarded-For` headers directly in application code.
+- **Scope boundary:** Do not market or implement AntiFuzz as a WAF or rate-limiter replacement.
+
+## 4. Privacy-by-Design Rules
+- **Ephemeral IP tracking only:** Client IPs may only be stored in Redis (with `EXPIRE 3600`) or the in-memory dict (reset after `3600` seconds). Never persist IPs to a database, disk, or analytics service.
+- **Zero PII leakage:** Never send client IPs, headers, or user data to third-party APIs (such as `icanhazdadjoke.com`).
+- **No tracking cookies:** The 404 handler and `404.html` template must not set cookies or load third-party tracking scripts.
+
+## 5. Coding & Testing Standards
+- **Python:** Target Python 3.11+ with type hints on all new functions. Format and lint cleanly with `ruff`.
+- **Tests (`pytest`):**
+  - Always mock external HTTP calls (`fetch_dad_joke`)—never hit live external APIs in tests.
+  - Always call `reset_memory_tracking()` in test fixtures to prevent cross-test IP state leakage.
+  - Every change to `not_found_page_service.py` or `@app.errorhandler(404)` must include or update tests in `tests/test_not_found_page.py`.
+
+## 6. Governance & Licensing
+- **Human-in-the-loop:** Provide clear, concise diffs and briefly note any security or privacy implications so the developer can verify every line before committing.
+- **Dual licensing:** Never alter `LICENSE` (MIT) or `COMMERCIAL_LICENSE.md` unless explicitly instructed.
