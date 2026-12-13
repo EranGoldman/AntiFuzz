@@ -5,7 +5,7 @@ bp = Blueprint("main", __name__, template_folder="templates")
 
 @bp.route("/")
 def index():
-    return "AntiFuzz"
+    return render_template("main/index.html")
 
 
 @bp.app_errorhandler(404)

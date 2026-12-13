@@ -1,0 +1,23 @@
+services:
+  antifuzz:
+    build: .
+    image: antifuzz:latest
+    ports:
+      # Host bind/port are configurable so the same file works locally and on a
+      # server. Set ANTIFUZZ_BIND=127.0.0.1 when a reverse proxy (nginx, Caddy,
+      # ...) terminates TLS in front of the container.
+      - "${ANTIFUZZ_BIND:-0.0.0.0}:${ANTIFUZZ_PORT:-8000}:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
